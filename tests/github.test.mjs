@@ -588,9 +588,16 @@ test('a stalled request times out with a clear timeout error', async () => {
   const fetchImpl = (_url, init) =>
     new Promise((_resolve, reject) => {
       assert.ok(init.signal, 'a timeout signal is attached to the request');
+      // AbortSignal.timeout() uses an unref'd timer, so keep the event loop
+      // alive until the abort fires (Node 22 would otherwise exit early and
+      // cancel the test). If the request is never aborted, fail explicitly.
+      const keepAlive = setTimeout(() => reject(new Error('request was never aborted')), 2000);
       init.signal.addEventListener(
         'abort',
-        () => reject(init.signal.reason ?? new DOMException('Aborted', 'AbortError')),
+        () => {
+          clearTimeout(keepAlive);
+          reject(init.signal.reason ?? new DOMException('Aborted', 'AbortError'));
+        },
         { once: true }
       );
     });
