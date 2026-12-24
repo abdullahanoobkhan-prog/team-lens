@@ -92,6 +92,7 @@ GitHub’s unauthenticated API is shared per public IP address and allows **60 r
 - **Live data only.** Deleted GitHub accounts, deleted comments, history removed by force-push, and edits are whatever GitHub reports at fetch time. Line statistics depend on GitHub’s own background calculation and can lag.
 - **Avatars.** If the API returns an avatar URL, the browser loads that image from `avatars.githubusercontent.com`; otherwise initials are drawn locally. Avatars are decorative (`alt=""`).
 - **Not affiliated with GitHub.** GitHub and the GitHub logo are trademarks of GitHub, Inc. TeamLens only uses the public REST API.
+- **Browser requests skip CORS preflights.** TeamLens sends only the CORS-safelisted `Accept: application/vnd.github+json` header, with no `X-GitHub-Api-Version` header, so the browser does not need an extra `OPTIONS` request before every API call. GitHub defaults to REST API version `2022-11-28` when the version header is omitted, and TeamLens relies on that default.
 
 ## Privacy
 

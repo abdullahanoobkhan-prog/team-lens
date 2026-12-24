@@ -180,11 +180,13 @@ test('fetchReportData collects, normalises and filters all activity types', asyn
   assert.ok(progress.some((m) => m.includes('pull request #3 (1 of 2)')));
   assert.ok(progress.some((m) => m.includes('pull request #1 (2 of 2)')));
 
-  // Requests carry the expected API version, filters and pagination params.
+  // Requests carry the expected filters and pagination params. Only the
+  // CORS-safelisted Accept header is sent so browsers skip preflight requests.
   const paths = calls.map((c) => c.url.pathname);
   assert.equal(calls.length, 10);
-  assert.equal(calls[0].init.headers.Accept, 'application/vnd.github+json');
-  assert.equal(calls[0].init.headers['X-GitHub-Api-Version'], '2022-11-28');
+  for (const call of calls) {
+    assert.deepEqual(call.init.headers, { Accept: 'application/vnd.github+json' });
+  }
   const commitCall = calls.find((c) => c.url.pathname.endsWith('/commits'));
   assert.equal(commitCall.url.searchParams.get('sha'), 'main');
   assert.equal(commitCall.url.searchParams.get('since'), from.toISOString());
