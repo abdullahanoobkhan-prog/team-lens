@@ -44,7 +44,7 @@ The test suite runs with `node --test`; there is no test framework or lint confi
 - **`src/app.js` renders safely.** Build DOM nodes with `document.createElement`/`textContent` helpers. Never interpolate API strings (repo names, descriptions, logins, names) into `innerHTML` or attributes that execute code.
 - **No external fonts, scripts, CDNs or images** in the page shell. Styles use system fonts and CSS custom properties for light/dark themes.
 - **Accessibility matters.** Keep labels tied to inputs, errors announced, focus handled sensibly, headings in order, chart numbers available in the table, and colour contrast readable in both themes.
-- **Respect the request budget.** GitHub allows 60 anonymous requests per hour per IP. If you add a GitHub call, account for it in `DEFAULT_LIMITS`, keep pages capped, update the loading estimate and README, and expose any truncation in the report notes.
+- **Respect the request budget.** GitHub allows 60 anonymous requests per hour per IP. If you add a GitHub call, account for it in `DEFAULT_LIMITS`, keep pages capped, update the loading estimate and README, and expose any truncation in the report notes. Send only CORS-safelisted headers (like `Accept`): a custom header such as `X-GitHub-Api-Version` makes the browser send an extra `OPTIONS` preflight before every request.
 - **Update docs and tests with behaviour changes.** When a metric definition, exclusion, cap or error message changes, update `README.md`, the affected tests and `src/lib/report.js` notes in the same pull request.
 - **Screenshots.** `docs/screenshot.png` and `docs/screenshot-mobile.png` are generated from the fictional demo report. If a UI change makes them stale, refresh them from `?demo=1` (never with a real repo’s personal data).
 

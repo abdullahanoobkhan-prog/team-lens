@@ -87,8 +87,11 @@ export async function fetchReportData({
     }
     const init = {
       headers: {
+        // Only CORS-safelisted headers here. A custom header (such as
+        // X-GitHub-Api-Version) would make browsers send an extra OPTIONS
+        // preflight before every request. GitHub defaults to REST API version
+        // 2022-11-28 when the version header is omitted.
         Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
       },
     };
     if (
