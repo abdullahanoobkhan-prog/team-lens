@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeamLens — Contribution reports for public GitHub repositories</title>
+  <meta name="description" content="Turn a public GitHub repository into a clear, shareable contribution report. No login, no API keys, no install. Runs in your browser.">
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a1020" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="TeamLens home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"></rect>
+          <path d="M9 21.5V15M16 21.5V9.5M23 21.5V13" fill="none" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round"></path>
+        </svg>
+        <span>TeamLens</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how-it-works">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Open-source contribution reports</p>
+        <h1 id="hero-title">See who did what on a GitHub project.</h1>
+        <p class="lede">TeamLens turns a <strong>public</strong> repository’s commits, pull requests, reviews, issues and comments into one clear, shareable report. No login, no install, no API keys.</p>
+        <ul class="hero-points">
+          <li>Built for student and small project teams</li>
+          <li>Copy as Markdown, download CSV, or print to PDF</li>
+          <li>Every report explains what it counts — and what it can’t</li>
+        </ul>
+      </div>
+
+      <div class="card form-card">
+        <form id="report-form" novalidate>
+          <div class="field">
+            <label for="repo-input">Public GitHub repository</label>
+            <input id="repo-input" name="repo" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://github.com/owner/repo" required aria-describedby="repo-hint repo-error">
+            <p id="repo-hint" class="hint">Paste a GitHub URL or type <code>owner/repo</code>. The repository must be public.</p>
+            <p id="repo-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <details class="range-details">
+            <summary>Limit by date <span class="optional">(optional)</span></summary>
+            <div class="range-grid">
+              <div class="field">
+                <label for="from-input">From</label>
+                <input id="from-input" name="from" type="date" aria-describedby="range-hint range-error">
+              </div>
+              <div class="field">
+                <label for="to-input">To</label>
+                <input id="to-input" name="to" type="date" aria-describedby="range-hint range-error">
+              </div>
+            </div>
+            <p id="range-hint" class="hint">Uses your local dates. Leave either side empty for an open-ended range.</p>
+            <p id="range-error" class="field-error" role="alert" hidden></p>
+          </details>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-button" class="button primary">Build report</button>
+            <button type="button" id="demo-button" class="button secondary">See a demo report</button>
+          </div>
+          <p class="privacy-note">TeamLens runs entirely in your browser and only contacts <code>api.github.com</code>. Nothing you enter is sent anywhere else.</p>
+        </form>
+      </div>
+    </section>
+
+    <noscript>
+      <section class="alert">
+        <p class="alert-title">TeamLens needs JavaScript</p>
+        <p class="alert-message">The report is built in your browser from GitHub’s public API. Please enable JavaScript to use it.</p>
+      </section>
+    </noscript>
+
+    <section id="loading" class="card loading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <div class="loading-text">
+        <p class="loading-title">Building your report…</p>
+        <p id="progress-text" class="loading-detail" role="status" aria-live="polite">Reading repository…</p>
+        <p class="hint">Usually takes a few seconds and uses roughly 7–37 of GitHub’s 60 anonymous requests per hour.</p>
+      </div>
+    </section>
+
+    <section id="error-box" class="alert" role="alert" tabindex="-1" hidden>
+      <p class="alert-title" id="error-title">Something went wrong</p>
+      <p id="error-message" class="alert-message"></p>
+    </section>
+
+    <section id="report" class="report" aria-labelledby="report-title" hidden>
+      <div class="report-head card">
+        <div class="report-title-row">
+          <div class="report-title-text">
+            <p class="eyebrow" id="report-kicker">Contribution report</p>
+            <h2 id="report-title" tabindex="-1">owner/repo</h2>
+            <p id="report-description" class="report-description" hidden></p>
+          </div>
+          <a id="repo-link" class="button ghost" target="_blank" rel="noopener noreferrer" hidden>Open on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <ul class="badges" aria-label="Report details">
+          <li id="range-badge" class="badge"></li>
+          <li id="generated-badge" class="badge badge-muted"></li>
+          <li id="demo-badge" class="badge badge-demo" hidden>Demo data — fictional</li>
+        </ul>
+
+        <div class="report-actions" role="group" aria-label="Export report">
+          <button type="button" id="copy-md" class="button primary small">Copy Markdown</button>
+          <button type="button" id="download-md" class="button secondary small">Download .md</button>
+          <button type="button" id="download-csv" class="button secondary small">Download .csv</button>
+          <button type="button" id="print-report" class="button secondary small">Print / PDF</button>
+        </div>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="report-empty" class="card empty-state" hidden>
+        <p class="empty-title">No matching activity</p>
+        <p id="report-empty-text"></p>
+      </div>
+
+      <div id="report-body" class="report-body">
+        <section id="summary-section" class="report-section" aria-labelledby="summary-title">
+          <div class="section-heading">
+            <h3 id="summary-title">At a glance</h3>
+            <p id="summary-sub" class="section-sub"></p>
+          </div>
+          <div id="stat-grid" class="stat-grid"></div>
+        </section>
+
+        <section id="insights-section" class="report-section" aria-labelledby="insights-title" hidden>
+          <div class="section-heading">
+            <h3 id="insights-title">What stands out</h3>
+            <p class="section-sub">Plain-language patterns, not a verdict.</p>
+          </div>
+          <div id="insights-list" class="insights"></div>
+        </section>
+
+        <section id="members-section" class="report-section" aria-labelledby="members-title">
+          <div class="section-heading">
+            <h3 id="members-title">Contributors</h3>
+            <p id="members-sub" class="section-sub"></p>
+          </div>
+          <div id="member-grid" class="member-grid"></div>
+        </section>
+
+        <section id="chart-section" class="report-section card chart-card" aria-labelledby="chart-title" hidden>
+          <div class="section-heading">
+            <h3 id="chart-title">Activity by week</h3>
+            <p id="chart-summary" class="section-sub"></p>
+          </div>
+          <div id="chart-legend" class="chart-legend" aria-label="Chart legend"></div>
+          <div class="chart-scroll">
+            <div class="chart-inner" id="chart-inner">
+              <div class="chart-plot" id="chart-plot" role="img"></div>
+            </div>
+          </div>
+          <details class="chart-table">
+            <summary>View weekly numbers as a table</summary>
+            <div id="chart-table-wrap" class="table-scroll"></div>
+          </details>
+        </section>
+
+        <section class="report-section card notes-card" aria-labelledby="notes-title">
+          <div class="section-heading">
+            <h3 id="notes-title">Read this before sharing</h3>
+            <p class="section-sub">Limits and context for these numbers.</p>
+          </div>
+          <ul id="notes-list" class="notes-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="how" aria-labelledby="how-title">
+      <div class="section-heading how-heading">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Public data in, honest report out.</h2>
+        </div>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <p class="how-number">01</p>
+          <h3>Pick a public repository</h3>
+          <p>TeamLens reads the repository’s default branch, pull requests, formal reviews, issues and comments straight from GitHub’s public REST API. No account, token or server is involved.</p>
+        </article>
+        <article class="how-card">
+          <p class="how-number">02</p>
+          <h3>Get one clear record</h3>
+          <p>Activity is grouped by GitHub account (or by commit email when unlinked), summarised per contributor and by week, and paired with plain-language highlights. Export it as Markdown, CSV or PDF.</p>
+        </article>
+        <article class="how-card">
+          <p class="how-number">03</p>
+          <h3>Share it with context</h3>
+          <p>Numbers are evidence, not a grade. Reviews, unlinked commits, line changes and fetch limits all have caveats, so every report ends with the limits you should mention when you share it.</p>
+        </article>
+      </div>
+      <p class="how-footnote">Heads-up: GitHub allows 60 anonymous API requests per hour per network. Most reports use 7–37 requests, and large repositories are capped at 500 commits, 200 pull requests, 200 issues and 200 comments per type. Any cap that applies is listed in the report.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>TeamLens — open source under the MIT License. Reports are generated in your browser from public GitHub data.</p>
+      <p><a href="https://github.com/abdullahanoobkhan-prog/team-lens">Source on GitHub</a> · Not affiliated with GitHub.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

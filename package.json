@@ -1,0 +1,15 @@
+{
+  "name": "team-lens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static, no-login contribution reports for student group projects on GitHub.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

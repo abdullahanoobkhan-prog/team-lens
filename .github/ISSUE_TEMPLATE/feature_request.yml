@@ -1,0 +1,56 @@
+name: Feature or improvement
+description: Suggest an idea that makes TeamLens clearer, more honest or easier to use.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! TeamLens is intentionally small, static and free to run, and every metric has to be explainable. Please describe the problem before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Who is it for, and what is hard or unclear today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: A rough sketch is fine. Include wording you would expect in the report notes, if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds considered (optional)
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Metrics and definitions
+        - Chart or weekly view
+        - Exports (Markdown / CSV / print)
+        - Accessibility and mobile
+        - Performance and request budget
+        - Documentation or wording
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: How should the report stay honest about it?
+      description: What could be misread, approximated or left out? What caveat should appear in the report or README?
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Project fit
+      options:
+        - label: This keeps TeamLens static and key-free, with no tracking, paid services or backend.
+          required: true
+        - label: I searched existing issues and pull requests for something similar.
+          required: true
