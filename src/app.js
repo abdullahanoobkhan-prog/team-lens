@@ -7,6 +7,7 @@ import { buildReport } from './lib/report.js';
 import { buildChart } from './lib/chart.js';
 import { buildDemoDataset } from './lib/demo-data.js';
 import { toCsv, toMarkdown } from './lib/export.js';
+import { FILTER_THRESHOLD, filterMembers, normalizeQuery } from './lib/filter.js';
 import {
   formatDate,
   formatDateTime,
@@ -62,6 +63,10 @@ const refs = {
 
   membersSection: $('members-section'),
   membersSub: $('members-sub'),
+  memberFilter: $('member-filter'),
+  memberFilterInput: $('member-filter-input'),
+  memberFilterStatus: $('member-filter-status'),
+  memberFilterEmpty: $('member-filter-empty'),
   memberGrid: $('member-grid'),
 
   chartSection: $('chart-section'),
@@ -79,6 +84,7 @@ let currentReport = null;
 let currentMarkdown = '';
 let currentCsv = '';
 let copyTimer = null;
+let memberCards = [];
 
 // ---------------------------------------------------------------------------
 // Tiny DOM helpers
@@ -507,9 +513,43 @@ function metric(label, value, { zero = false, className = '' } = {}) {
   );
 }
 
+function applyMemberFilter(query) {
+  const members = currentReport?.members ?? [];
+  const filtering = normalizeQuery(query).length > 0;
+  const visible = filtering ? filterMembers(members, query) : members;
+  const visibleSet = new Set(visible);
+  for (const { member, card } of memberCards) {
+    card.hidden = filtering && !visibleSet.has(member);
+  }
+
+  const none = filtering && visible.length === 0;
+  const shownQuery = String(query ?? '').trim();
+  refs.memberGrid.hidden = none;
+  refs.memberFilterEmpty.hidden = !none;
+  refs.memberFilterEmpty.textContent = none
+    ? `No contributors match “${shownQuery}”. Clear the filter to see all ${formatNumber(members.length)}.`
+    : '';
+
+  refs.membersSub.textContent = filtering
+    ? `Showing ${formatNumber(visible.length)} of ${formatNumber(members.length)} contributors · sorted by commits, then overall activity`
+    : `${pluralize(members.length, 'contributor')} · sorted by commits, then overall activity`;
+
+  refs.memberFilterStatus.textContent = filtering
+    ? none
+      ? `No contributors match “${shownQuery}”.`
+      : `Showing ${formatNumber(visible.length)} of ${formatNumber(members.length)} contributors.`
+    : '';
+}
+
 function renderMembers(report) {
   const totalActivity = report.members.reduce((total, member) => total + member.activity, 0);
-  refs.membersSub.textContent = `${pluralize(report.members.length, 'contributor')} · sorted by commits, then overall activity`;
+  const showFilter = report.members.length > FILTER_THRESHOLD;
+  refs.memberFilter.hidden = !showFilter;
+  refs.memberFilterInput.value = '';
+  refs.memberFilterEmpty.hidden = true;
+  refs.memberFilterEmpty.textContent = '';
+  refs.memberFilterStatus.textContent = '';
+  refs.memberGrid.hidden = false;
 
   const cards = report.members.map((member, index) => {
     const nameId = `member-name-${index}`;
@@ -583,7 +623,9 @@ function renderMembers(report) {
     );
   });
 
+  memberCards = report.members.map((member, index) => ({ member, card: cards[index] }));
   refs.memberGrid.replaceChildren(...cards);
+  applyMemberFilter('');
 }
 
 function renderChart(report) {
@@ -786,6 +828,10 @@ function bindEvents() {
   });
 
   refs.copyMd.addEventListener('click', copyMarkdown);
+
+  refs.memberFilterInput.addEventListener('input', () => {
+    applyMemberFilter(refs.memberFilterInput.value);
+  });
 
   refs.downloadMd.addEventListener('click', () => {
     if (!currentReport) return;
