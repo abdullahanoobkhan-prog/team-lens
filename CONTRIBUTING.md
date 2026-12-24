@@ -40,7 +40,7 @@ The test suite runs with `node --test`; there is no test framework or lint confi
 
 ## Project conventions
 
-- **`src/lib/` is pure logic.** `report.js`, `chart.js`, `export.js`, `repo.js` and `format.js` must not touch the DOM or the network. `github.js` only fetches through the injected `fetchImpl` (default `globalThis.fetch`). This keeps unit tests fast and deterministic.
+- **`src/lib/` is pure logic.** `report.js`, `chart.js`, `filter.js`, `export.js`, `repo.js` and `format.js` must not touch the DOM or the network. `github.js` only fetches through the injected `fetchImpl` (default `globalThis.fetch`). This keeps unit tests fast and deterministic.
 - **`src/app.js` renders safely.** Build DOM nodes with `document.createElement`/`textContent` helpers. Never interpolate API strings (repo names, descriptions, logins, names) into `innerHTML` or attributes that execute code.
 - **No external fonts, scripts, CDNs or images** in the page shell. Styles use system fonts and CSS custom properties for light/dark themes.
 - **Accessibility matters.** Keep labels tied to inputs, errors announced, focus handled sensibly, headings in order, chart numbers available in the table, and colour contrast readable in both themes.

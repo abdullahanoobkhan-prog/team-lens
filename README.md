@@ -18,6 +18,7 @@ TeamLens is built for student and small project teams who want a fair record of 
 
 - **One report, many signals** — commits, line changes, pull requests opened and merged, formal reviews, issues opened, and comments (issue + inline review comments).
 - **Per-contributor cards** — totals, share of tracked activity, avatar or initials, and an explicit label for commit authors not linked to a GitHub account.
+- **Contributor filter for big reports** — reports with more than 12 contributors get a compact filter box that matches display names and `@login` as you type. It only hides cards in the page; Markdown and CSV exports still include everyone.
 - **Plain-language highlights** — e.g. commit concentration, top reviewer, most comments — framed as patterns, not a verdict.
 - **Weekly activity chart** — a CSS-only stacked bar chart by Monday UTC week, with a legend and an accessible numbers table.
 - **Exports** — copy Markdown, download `.md` or `.csv` (with spreadsheet-formula protection), or print to PDF.
@@ -115,10 +116,11 @@ Use `PORT=5000 npm run serve` (or `$env:PORT=5000; npm run serve` in PowerShell)
 
 ### Tests
 
-There are 49 tests using `node:test` and `node:assert/strict` — no test framework dependencies:
+There are 59 tests using `node:test` and `node:assert/strict` — no test framework dependencies:
 
 - `tests/repo.test.mjs` — repo URL/shorthand parsing, date parsing and validation.
 - `tests/format.test.mjs` — number, percent, plural and date-range formatting.
+- `tests/filter.test.mjs` — contributor filter query normalisation and case-insensitive matching (display names, logins, optional `@`, extra whitespace, anonymous contributors, empty queries and unsafe inputs).
 - `tests/report.test.mjs` — aggregation rules, bot/merge/self-review exclusion, unlinked email grouping, date filtering, honest notes, insights, weekly buckets, concentrated-commit warnings, and the documented demo totals.
 - `tests/github.test.mjs` — pagination and `Link: rel="next"` handling, early stop before the start date, PR review caps, 202 stats retries, 204 stats, timeout/network wrapping, and friendly mapping of 404/409/451/5xx/rate-limit errors using a fake `fetch`.
 - `tests/export.test.mjs` — RFC 4180 CSV quoting, formula neutralisation, Markdown escaping and export structure.
@@ -138,6 +140,7 @@ src/
     github.js              GitHub REST client: paged fetching, caps, retries, timeouts, error mapping
     report.js              Pure aggregation, notes, insights, weekly buckets (no DOM, no network)
     chart.js               Pure chart data: top series, Other grouping, week segments, peak
+    filter.js              Pure contributor filter: query normalisation and matching for large reports
     export.js              Markdown and CSV generation, CSV formula guarding
     format.js              Number, percent, date and range formatting
     demo-data.js           Fictional demo dataset
@@ -154,7 +157,7 @@ LICENSE                    MIT
 1. `app.js` validates the form and calls `fetchReportData()` in `github.js`.
 2. `github.js` builds URLs for `https://api.github.com/repos/{owner}/{repo}`, follows `Link` headers, filters what the report needs, and returns a plain dataset with `limits` flags.
 3. `report.js` turns that dataset (or `demo-data.js`) into members, totals, notes, insights and weekly buckets. It has no DOM or network access, which is why it can be tested directly.
-4. `chart.js` and `export.js` derive chart series and Markdown/CSV from the report.
+4. `chart.js`, `filter.js` and `export.js` derive chart series, contributor filter matches and Markdown/CSV from the report.
 5. `app.js` renders everything with `document.createElement`/`textContent` (never `innerHTML` for API data) so repository descriptions, names and logins cannot inject markup.
 
 ## Contributing
